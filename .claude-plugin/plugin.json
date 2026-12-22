@@ -3,7 +3,22 @@
   "displayName": "Mavero App Architecture Map",
   "description": "Reads your codebase and publishes its architecture as one interactive page: a system map with buttons that highlight each flow, plus notes.",
   "version": "1.0.0",
-  "author": { "name": "Mavero Digital", "url": "https://maverodigital.com.au/" },
+  "author": {
+    "name": "Mavero Digital",
+    "url": "https://maverodigital.com.au/"
+  },
+  "homepage": "https://github.com/neillh/architecture-map-skill",
+  "repository": "https://github.com/neillh/architecture-map-skill",
   "license": "MIT",
-  "keywords": ["architecture", "diagram", "documentation", "onboarding", "artifact"]
+  "keywords": [
+    "architecture",
+    "diagram",
+    "documentation",
+    "onboarding",
+    "artifact"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/neillh/architecture-map-skill#readme",
+  "supportUrl": "https://github.com/neillh/architecture-map-skill/issues",
+  "privacyPolicyUrl": "https://github.com/neillh/architecture-map-skill/blob/main/PRIVACY.md"
 }

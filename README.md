@@ -35,11 +35,11 @@ In Claude Code, run:
 
 ## How to use it
 
-Open your project in Claude Code and ask in your own words:
+Open your project in Claude Code and ask in your own words. For example:
 
-> Map the architecture of this app
-
-You can add a focus or an audience, such as "payments and refunds only", "for a developer starting on Monday" or "for a non-technical client". After a big change, ask Claude to update the architecture map.
+- "Map the architecture of this app"
+- "Map how payments and refunds work, for a developer starting on Monday"
+- "Update the architecture map with what changed since last time"
 
 ## What it does with your code
 
@@ -57,3 +57,15 @@ A good map is also a good guide to your system for someone who shouldn't have on
 - Claude can only map what it can see. Anything set up by hand in a dashboard is missing unless you mention it.
 - "In code" means just that. Claude marks something "live" only with evidence that it is running.
 - Maps read best with 7 to 15 boxes. For a large system, make one overview and one map per area.
+
+## Help and support
+
+- **The skill doesn't start by itself:** ask for it by name, "use the architecture map skill".
+- **You got a file instead of a link:** artifacts aren't available in that session. The HTML file opens in any browser.
+- **The map looks tangled:** ask Claude to remove minor boxes or arrows, or to split the map by area.
+
+For anything else, [open an issue](https://github.com/neillh/architecture-map-skill/issues) or email info@maverodigital.com.au. Please don't post private code in a public issue.
+
+## Privacy
+
+Mavero Digital doesn't collect your code, prompts or maps. Read the [privacy policy](PRIVACY.md).
