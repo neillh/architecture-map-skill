@@ -1,4 +1,4 @@
-# architecture-map
+# App Architecture Map
 
 A [Claude Code](https://code.claude.com/docs) skill that reads your codebase and turns it into one interactive page: a map of the whole system, buttons that light up each flow, and short notes on everything in it.
 
@@ -37,7 +37,7 @@ You need Claude Code and Node.js 18 or later. There is nothing else to install.
 
 ```
 /plugin marketplace add neillh/architecture-map-skill
-/plugin install architecture-map@architecture-map
+/plugin install app-architecture-map@mavero-digital
 ```
 
 **As a personal skill**, available in all your projects:
@@ -61,7 +61,7 @@ Or call it directly. The plugin version includes the plugin's name:
 | Installed as | Command |
 |---|---|
 | Skill | `/architecture-map` |
-| Plugin | `/architecture-map:architecture-map` |
+| Plugin | `/app-architecture-map:architecture-map` |
 
 Add a focus or an audience if you like:
 

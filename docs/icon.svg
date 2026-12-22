@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="App Architecture Map icon">
+  <!-- A fork whose three nodes are flowchart shapes: start, decision, process -->
+  <rect width="1024" height="1024" fill="#7a2e4a"/>
+  <g fill="none" stroke="#fff" stroke-width="52" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M300 382 V448 Q300 528 380 528 H644 Q724 528 724 448 V400"/>
+    <path d="M512 528 V672"/>
+    <circle cx="300" cy="282" r="98"/>
+    <path d="M724 158 L846 280 L724 402 L602 280 Z" fill="#ffb9cf"/>
+    <rect x="346" y="684" width="332" height="184" rx="44"/>
+  </g>
+</svg>

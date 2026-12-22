@@ -1,8 +1,8 @@
 {
-  "name": "architecture-map",
-  "description": "The architecture-map skill for Claude Code.",
-  "owner": { "name": "architecture-map" },
+  "name": "mavero-digital",
+  "description": "Claude Code plugins from Mavero Digital.",
+  "owner": { "name": "Mavero Digital" },
   "plugins": [
-    { "name": "architecture-map", "source": "./", "description": "Reads your codebase and publishes its architecture as one interactive page." }
+    { "name": "app-architecture-map", "source": "./", "description": "Reads your codebase and publishes its architecture as one interactive page." }
   ]
 }
