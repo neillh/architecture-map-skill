@@ -52,6 +52,8 @@ cp -r architecture-map-skill/skills/architecture-map ~/.claude/skills/
 
 **For one project**, so your whole team gets it: copy `skills/architecture-map` into that repo's `.claude/skills/` folder and commit it.
 
+**Two editions:** this repo installs the full version, which uses a small layout script. The [`directory`](directory) folder holds a script-free edition for Anthropic's plugin directory. Install one or the other, not both.
+
 ## Use
 
 Open Claude Code in your project and ask in your own words:

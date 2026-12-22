@@ -1,0 +1,9 @@
+{
+  "name": "mavero-app-architecture-map",
+  "displayName": "Mavero App Architecture Map",
+  "description": "Reads your codebase and publishes its architecture as one interactive page: a system map with buttons that highlight each flow, plus notes.",
+  "version": "1.0.0",
+  "author": { "name": "Mavero Digital", "url": "https://maverodigital.com.au/" },
+  "license": "MIT",
+  "keywords": ["architecture", "diagram", "documentation", "onboarding", "artifact"]
+}
