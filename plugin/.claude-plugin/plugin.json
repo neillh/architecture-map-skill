@@ -17,7 +17,6 @@
     "onboarding",
     "artifact"
   ],
-  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://github.com/neillh/architecture-map-skill#readme",
   "supportUrl": "https://github.com/neillh/architecture-map-skill/issues",
   "privacyPolicyUrl": "https://github.com/neillh/architecture-map-skill/blob/main/PRIVACY.md"

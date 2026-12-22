@@ -1,8 +1,14 @@
 {
   "name": "mavero-digital",
   "description": "Claude Code plugins from Mavero Digital.",
-  "owner": { "name": "Mavero Digital" },
+  "owner": {
+    "name": "Mavero Digital"
+  },
   "plugins": [
-    { "name": "mavero-app-architecture-map", "source": "./", "description": "Reads your codebase and publishes its architecture as one interactive page." }
+    {
+      "name": "mavero-app-architecture-map",
+      "source": "./plugin",
+      "description": "Reads your codebase and publishes its architecture as one interactive page."
+    }
   ]
 }
