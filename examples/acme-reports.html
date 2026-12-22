@@ -1,0 +1,159 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Acme Reports architecture</title>
+<meta name="claude:search" content="Architecture map: a system diagram with buttons that highlight each flow, request flows, platform inventory and settings. An invented reporting app. Teams connect their data sources, a background worker builds a report each month, and clients open it with a private link.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f5f6f8;--fg:#1a2230;--muted:#5b6676;--line:#c7cfda;--panel:#fff;--zone:#ebeff4;--accent:#0b6470;--pending:#a45f00;--planned:#687384;--ok:#1e7a4c;color-scheme:light;
+--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11151b;--fg:#e5e9ef;--muted:#9aa4b2;--line:#364150;--panel:#19202a;--zone:#151b23;--accent:#5fc7d3;--pending:#f0b35a;--planned:#929cab;--ok:#6fd3a0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11151b;--fg:#e5e9ef;--muted:#9aa4b2;--line:#364150;--panel:#19202a;--zone:#151b23;--accent:#5fc7d3;--pending:#f0b35a;--planned:#929cab;--ok:#6fd3a0;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--sans);padding:28px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+main{max-width:1402px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+header{display:grid;gap:8px;max-width:70ch}
+.eyebrow{font:500 12px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:0;font-weight:700;text-wrap:balance}
+h2{font-size:19px;margin:0;font-weight:600}h3{margin:0;font-size:15px;font-weight:600}p{margin:0}
+.lede{color:var(--muted);max-width:75ch}
+code{font:.88em var(--mono);overflow-wrap:anywhere}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.scroll,.table-wrap{overflow-x:auto}
+svg.map{display:block;width:100%;height:auto;font-family:var(--sans)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}.pills button{font:600 14px var(--sans);min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.pills button:hover{border-color:var(--fg)}.pills button[aria-pressed=true]{background:var(--fg);border-color:var(--fg);color:var(--panel)}
+.focus .node:not(.on),.focus .arrow:not(.on),.focus .lbl:not(.on){opacity:.22}
+.focus .node.on .box{stroke:var(--accent);stroke-width:2.2}.focus .arrow.on{stroke:var(--accent);stroke-width:2.4}.focus .lbl.on{fill:var(--accent);font-weight:600}
+.badge rect{fill:var(--accent)}.badge text{font-size:11px;font-weight:700;fill:var(--panel)}
+@media (prefers-reduced-motion:no-preference){.node,.arrow,.lbl{transition:opacity .2s}}
+[hidden]{display:none!important}
+figcaption{color:var(--muted);font-size:14px;max-width:80ch}
+.zone{fill:var(--zone);stroke:var(--line)}.zone-label{font:500 11px var(--mono);letter-spacing:.07em;fill:var(--muted);text-transform:uppercase}
+.box{fill:var(--panel);stroke:var(--fg);stroke-width:1.3}.box.main{stroke:var(--accent);stroke-width:2.2}
+.box.pending{stroke:var(--pending);stroke-dasharray:6 4}.box.planned{stroke:var(--planned);stroke-dasharray:2 4}
+.inner{fill:var(--zone);stroke:var(--line)}
+.t{font-size:13.5px;font-weight:600;fill:var(--fg)}.t.accent{fill:var(--accent)}.t.planned-text{fill:var(--planned)}
+.d{font-size:11.5px;fill:var(--muted)}.d.strong{fill:var(--fg);font-weight:500}.m{font:11.5px var(--mono);fill:var(--fg)}
+.arrow{fill:none;stroke:var(--muted);stroke-width:1.4}.arrow.main{stroke:var(--accent);stroke-width:2}
+.arrow.pending{stroke:var(--pending);stroke-dasharray:6 4}.arrow.planned{stroke:var(--planned);stroke-dasharray:2 4}
+.ah{fill:var(--muted)}.ah.main{fill:var(--accent)}.ah.pending{fill:var(--pending)}.ah.planned{fill:var(--planned)}
+.lbl{font-size:11px;fill:var(--muted)}.lbl.main{fill:var(--accent);font-weight:600}.lbl.pending{fill:var(--pending)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;color:var(--muted)}.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:28px;border-top:2px solid var(--muted)}.sw.main{border-top:3px solid var(--accent)}.sw.pending{border-top:2px dashed var(--pending)}.sw.planned{border-top:2px dotted var(--planned)}
+section{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}.cards.wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:8px;align-content:start;min-width:0;overflow-wrap:anywhere}
+.card p{color:var(--muted);font-size:14px}.card ol{margin:0;padding:0;list-style:none;font-size:14px;display:grid;gap:9px;align-content:start}
+.card li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px}.card .n{width:22px;height:22px;border-radius:50%;background:var(--zone);color:var(--fg);font-size:12px;font-weight:600;display:grid;place-items:center}
+.card li div{display:grid;gap:1px;align-content:start;color:var(--muted)}.card li strong{color:var(--fg);font-weight:600}.card .keys li{display:flex}
+.flowcards.one .card{grid-column:1/-1}.flowcards.one ol{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px 22px}.flowcards.one .n{background:var(--accent);color:var(--panel)}
+.tag{font:500 11.5px var(--mono);color:var(--accent)}
+.keys{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:13.5px}.keys li{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.table-wrap{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--zone)}tr:last-child td{border-bottom:0}
+.sub{color:var(--muted);font-size:13px;display:block}.src{color:var(--muted);font:11.5px/1.5 var(--mono);display:block;margin-top:2px;overflow-wrap:anywhere}
+.chip{display:inline-block;font:500 11.5px var(--mono);padding:2px 8px;border-radius:999px;white-space:nowrap;border:1px solid currentColor}
+.chip.live{color:var(--ok)}.chip.code{color:var(--muted)}.chip.pending{color:var(--pending)}.chip.planned{color:var(--planned)}
+.foot{color:var(--muted);font-size:13px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media print{body{background:#fff}.card,figure,tr{break-inside:avoid}}
+</style>
+<main>
+  <header>
+    <span class="eyebrow">System map · Fictional example</span>
+    <h1>Acme Reports architecture</h1>
+    <p class="lede">An invented reporting app. Teams connect their data sources, a background worker builds a report each month, and clients open it with a private link.</p>
+  </header>
+  <figure>
+    <div class="pills" role="group" aria-label="Highlight a flow on the map" hidden><button type="button" data-f="" aria-pressed="true">Whole system</button><button type="button" data-f="flow-monthly-build" aria-pressed="false">Monthly build</button><button type="button" data-f="flow-client-opens-a-report" aria-pressed="false">Client opens a report</button><button type="button" data-f="flow-connect-a-source" aria-pressed="false">Connect a source</button><button type="button" data-f="flow-build-on-demand" aria-pressed="false">Build on demand</button></div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Architecture map, scrolls sideways on small screens"><svg class="map" viewBox="46 66 1368 548" style="min-width:1067px" role="img" aria-label="Architecture map of Acme Reports architecture. Team member to Next.js app: dashboard; Client to Next.js app: opens link; Monthly schedule to Redis queue: one job per client; Next.js app to Redis queue: build now; Redis queue to Report worker: next job; Report worker to Data source APIs: pulls data; Report worker to Postgres: saves report; Report worker to Object storage: stores PDF; Report worker to Email provider: notifies; Next.js app to Postgres: reads, writes; Next.js app to Data source APIs: OAuth consent.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah " d="M0,0 L10,5 L0,10 z"/></marker><marker id="ah-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah main" d="M0,0 L10,5 L0,10 z"/></marker><marker id="ah-pending" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah pending" d="M0,0 L10,5 L0,10 z"/></marker><marker id="ah-planned" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah planned" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="zone" x="360" y="160" width="250" height="310" rx="12"/><text class="zone-label" x="376" y="182">App hosting</text>
+<rect class="zone" x="750" y="190" width="260" height="260" rx="12"/><text class="zone-label" x="766" y="212">Background</text>
+<rect class="zone" x="1160" y="80" width="240" height="240" rx="12"/><text class="zone-label" x="1176" y="102">Storage</text>
+<rect class="zone" x="1160" y="360" width="240" height="240" rx="12"/><text class="zone-label" x="1176" y="382">Outside services</text>
+<text class="zone-label" x="60" y="238">People</text>
+<path class="arrow " data-e="0" d="M250,280 L380,280" marker-end="url(#ah)"/>
+<path class="arrow " data-e="1" d="M220,350 L220,338 Q220,330 228,330 L380,330" marker-end="url(#ah)"/>
+<path class="arrow main" data-e="2" d="M590,410 L732,410 Q740,410 740,402 L740,298 Q740,290 748,290 L770,290" marker-end="url(#ah-main)"/>
+<path class="arrow " data-e="3" d="M590,260 L770,260" marker-end="url(#ah)"/>
+<path class="arrow main" data-e="4" d="M880,310 L880,350" marker-end="url(#ah-main)"/>
+<path class="arrow main" data-e="5" d="M990,410 L1145,410 Q1150,410 1150,415 L1150,415 Q1150,420 1155,420 L1180,420" marker-end="url(#ah-main)"/>
+<path class="arrow main" data-e="6" d="M990,370 L1142,370 Q1150,370 1150,362 L1150,188 Q1150,180 1158,180 L1180,180" marker-end="url(#ah-main)"/>
+<path class="arrow main" data-e="7" d="M960,350 L960,338 Q960,330 968,330 L1202,330 Q1210,330 1210,322 L1210,300" marker-end="url(#ah-main)"/>
+<path class="arrow " data-e="8" d="M960,430 L960,532 Q960,540 968,540 L1180,540" marker-end="url(#ah)"/>
+<path class="arrow " data-e="9" d="M560,200 L560,158 Q560,150 568,150 L1180,150" marker-end="url(#ah)"/>
+<path class="arrow " data-e="10" d="M590,330 L712,330 Q720,330 720,338 L720,452 Q720,460 728,460 L1180,460" marker-end="url(#ah)"/>
+<g class="node" data-b="team"><rect class="box " x="60" y="250" width="190" height="60" rx="10"/><text class="t" x="76" y="276">Team member</text><text class="d" x="76" y="295">signed in with a password</text></g>
+<g class="node" data-b="client"><rect class="box " x="60" y="350" width="190" height="60" rx="10"/><text class="t" x="76" y="376">Client</text><text class="d" x="76" y="395">private link, no account</text></g>
+<g class="node" data-b="web"><rect class="box main" x="380" y="200" width="210" height="150" rx="10"/><text class="t accent" x="396" y="226">Next.js app</text><text class="m" x="396" y="245">app.acme.example</text><text class="m" x="396" y="271">/dashboard</text><text class="d" x="479.6" y="271">team screens</text><text class="m" x="396" y="291">/r/[token]</text><text class="d" x="479.6" y="291">client report</text><text class="m" x="396" y="311">/api</text><text class="d" x="479.6" y="311">app API</text><text class="m" x="396" y="331">/api/oauth</text><text class="d" x="479.6" y="331">source sign-in</text></g>
+<g class="node" data-b="cron"><rect class="box " x="380" y="390" width="210" height="60" rx="10"/><text class="t" x="396" y="416">Monthly schedule</text><text class="d" x="396" y="435">1st of the month, 02:00 UTC</text></g>
+<g class="node" data-b="queue"><rect class="box " x="770" y="230" width="220" height="80" rx="10"/><text class="t" x="786" y="256">Redis queue</text><text class="m" x="786" y="275">report-builds</text><text class="d" x="786" y="294">3 retries, then failed list</text></g>
+<g class="node" data-b="worker"><rect class="box main" x="770" y="350" width="220" height="80" rx="10"/><text class="t accent" x="786" y="376">Report worker</text><text class="d" x="786" y="395">Node process</text><text class="d" x="786" y="412">pulls, compares, saves, prints</text></g>
+<g class="node" data-b="db"><rect class="box " x="1180" y="120" width="200" height="80" rx="10"/><text class="t" x="1196" y="146">Postgres</text><text class="d" x="1196" y="165">teams, clients, reports</text><text class="d" x="1196" y="182">source tokens (encrypted)</text></g>
+<g class="node" data-b="files"><rect class="box " x="1180" y="240" width="200" height="60" rx="10"/><text class="t" x="1196" y="266">Object storage</text><text class="d" x="1196" y="285">finished PDFs</text></g>
+<g class="node" data-b="sources"><rect class="box " x="1180" y="400" width="200" height="80" rx="10"/><text class="t" x="1196" y="426">Data source APIs</text><text class="d" x="1196" y="445">analytics, ads, search</text><text class="d" x="1196" y="462">read-only access</text></g>
+<g class="node" data-b="mail"><rect class="box " x="1180" y="520" width="200" height="60" rx="10"/><text class="t" x="1196" y="546">Email provider</text><text class="d" x="1196" y="565">report ready, build failed</text></g>
+<text data-e="2" class="lbl main" text-anchor="middle" x="680" y="384">one job per</text><text data-e="2" class="lbl main" text-anchor="middle" x="680" y="398">client</text>
+<text data-e="9" class="lbl " text-anchor="middle" x="845" y="138">reads, writes</text>
+<text data-e="10" class="lbl " text-anchor="middle" x="820" y="480">OAuth consent</text>
+<text data-e="6" class="lbl main" text-anchor="middle" x="1110" y="358">saves report</text>
+<text data-e="1" class="lbl " text-anchor="middle" x="290" y="318">opens link</text>
+<text data-e="5" class="lbl main" text-anchor="middle" x="1090" y="398">pulls data</text>
+<text data-e="7" class="lbl main" text-anchor="middle" x="1090" y="318">stores PDF</text>
+<text data-e="0" class="lbl " text-anchor="middle" x="315" y="268">dashboard</text>
+<text data-e="3" class="lbl " text-anchor="middle" x="680" y="248">build now</text>
+<text data-e="4" class="lbl main" text-anchor="start" x="894" y="334">next job</text>
+<text data-e="8" class="lbl " text-anchor="middle" x="1015" y="528">notifies</text>
+<g class="badge" data-e="0" hidden><rect x="265" y="270" width="20" height="20" rx="10"/><text x="275" y="284" text-anchor="middle"></text></g>
+<g class="badge" data-e="1" hidden><rect x="235" y="320" width="20" height="20" rx="10"/><text x="245" y="334" text-anchor="middle"></text></g>
+<g class="badge" data-e="2" hidden><rect x="720" y="400" width="20" height="20" rx="10"/><text x="730" y="414" text-anchor="middle"></text></g>
+<g class="badge" data-e="3" hidden><rect x="630" y="250" width="20" height="20" rx="10"/><text x="640" y="264" text-anchor="middle"></text></g>
+<g class="badge" data-e="4" hidden><rect x="870" y="315" width="20" height="20" rx="10"/><text x="880" y="329" text-anchor="middle"></text></g>
+<g class="badge" data-e="5" hidden><rect x="1035" y="400" width="20" height="20" rx="10"/><text x="1045" y="414" text-anchor="middle"></text></g>
+<g class="badge" data-e="6" hidden><rect x="1140" y="310" width="20" height="20" rx="10"/><text x="1150" y="324" text-anchor="middle"></text></g>
+<g class="badge" data-e="7" hidden><rect x="1035" y="320" width="20" height="20" rx="10"/><text x="1045" y="334" text-anchor="middle"></text></g>
+<g class="badge" data-e="8" hidden><rect x="970" y="530" width="20" height="20" rx="10"/><text x="980" y="544" text-anchor="middle"></text></g>
+<g class="badge" data-e="9" hidden><rect x="770" y="140" width="20" height="20" rx="10"/><text x="780" y="154" text-anchor="middle"></text></g>
+<g class="badge" data-e="10" hidden><rect x="740" y="450" width="20" height="20" rx="10"/><text x="750" y="464" text-anchor="middle"></text></g>
+</svg></div>
+    <div class="legend"><span><i class="sw main"></i>report path</span><span><i class="sw "></i>supporting</span></div>
+    <figcaption>Reports are built once and then only read, so opening one never waits on an outside service.</figcaption>
+  </figure>
+  <section aria-labelledby="flows"><h2 id="flows">How requests travel</h2><div class="cards flowcards" aria-live="polite"><article class="card" data-flow="flow-monthly-build"><h3>The monthly build</h3><p>Runs by itself for every client.</p><ol role="list"><li><span class="n" aria-hidden="true">1</span><div><strong>Schedule fires</strong><span>One job is queued per active client.</span></div></li><li><span class="n" aria-hidden="true">2</span><div><strong>Worker takes a job</strong><span>Failed jobs retry 3 times.</span></div></li><li><span class="n" aria-hidden="true">3</span><div><strong>Pulls each source</strong><span>This month and the month before.</span></div></li><li><span class="n" aria-hidden="true">4</span><div><strong>Saves the numbers</strong><span>Stored as a fixed copy that later changes don't touch.</span></div></li><li><span class="n" aria-hidden="true">5</span><div><strong>Prints the PDF</strong><span>Kept beside the report.</span></div></li><li><span class="n" aria-hidden="true">6</span><div><strong>Tells the team</strong><span>One email, ready or failed.</span></div></li></ol></article><article class="card" data-flow="flow-client-opens-a-report"><h3>A client opens a report</h3><ol role="list"><li><span class="n" aria-hidden="true">1</span><div><strong>Follows the private link</strong><span>The token in the link identifies one report.</span></div></li><li><span class="n" aria-hidden="true">2</span><div><strong>Page reads the saved copy</strong><span>No outside service is called.</span></div></li></ol></article><article class="card" data-flow="flow-connect-a-source"><h3>A team connects a source</h3><ol role="list"><li><span class="n" aria-hidden="true">1</span><div><strong>Clicks Connect</strong><span>From the client's settings.</span></div></li><li><span class="n" aria-hidden="true">2</span><div><strong>Grants read-only access</strong><span>Standard OAuth consent screen.</span></div></li><li><span class="n" aria-hidden="true">3</span><div><strong>Token stored</strong><span>Encrypted before it is written.</span></div></li></ol></article><article class="card" data-flow="flow-build-on-demand"><h3>A team rebuilds a report</h3><ol role="list"><li><span class="n" aria-hidden="true">1</span><div><strong>Clicks Build now</strong><span>For any past month.</span></div></li><li><span class="n" aria-hidden="true">2</span><div><strong>Job queued</strong><span>Same queue as the monthly run.</span></div></li><li><span class="n" aria-hidden="true">3</span><div><strong>Built the same way</strong><span>Pull, save, print.</span></div></li></ol></article></div></section>
+  <section aria-labelledby="section-1"><h2 id="section-1">Who can open what</h2><div class="table-wrap" tabindex="0" role="region" aria-label="Who can open what"><table><thead><tr><th>Address</th><th>Serves</th><th>Who gets in</th></tr></thead><tbody><tr><td><code>/dashboard</code></td><td>Clients, sources, report history</td><td>Signed-in team members</td></tr><tr><td><code>/r/[token]</code></td><td>One finished report</td><td>Anyone holding the link</td></tr><tr><td><code>/api/*</code></td><td>App API</td><td>Signed-in team members, own team only</td></tr></tbody></table></div></section>
+  <section aria-labelledby="section-2"><h2 id="section-2">Rules the code relies on</h2><div class="cards"><article class="card"><h3>Teams never mix</h3><p>Every query goes through <code>forTeam(id)</code>. Another team's report returns 404.</p></article><article class="card"><h3>Tokens stay on the server</h3><p>Source tokens are encrypted in Postgres and never sent to the browser.</p></article><article class="card"><h3>Reports don't change</h3><p>A published report is a saved copy. Rebuilding makes a new version.</p></article></div></section>
+  <section aria-labelledby="inventory"><h2 id="inventory">Platform inventory</h2><div class="table-wrap" tabindex="0" role="region" aria-label="Platform inventory"><table><thead><tr><th>Role</th><th>Name / address</th><th>Where it lives</th><th>Status</th></tr></thead><tbody><tr><td>Web app</td><td><code>acme-web</code><span class="sub">Next.js, app.acme.example</span><span class="src">apps/web</span></td><td>App hosting</td><td><span class="chip live">live</span></td></tr><tr><td>Worker</td><td><code>acme-worker</code><span class="src">apps/worker</span></td><td>App hosting, separate process</td><td><span class="chip live">live</span></td></tr><tr><td>Queue</td><td><code>report-builds</code><span class="src">packages/queue/index.ts</span></td><td>Managed Redis</td><td><span class="chip live">live</span></td></tr><tr><td>Database</td><td>Postgres<span class="sub">14 tables</span><span class="src">packages/db/schema.prisma</span></td><td>Managed Postgres</td><td><span class="chip live">live</span></td></tr><tr><td>Files</td><td><code>acme-report-pdfs</code><span class="src">apps/worker/src/pdf.ts</span></td><td>Object storage</td><td><span class="chip live">live</span></td></tr><tr><td>Email</td><td>Transactional email<span class="sub">Code sends mail; account not confirmed from the repo</span><span class="src">packages/email</span></td><td>Outside service</td><td><span class="chip code">in code</span></td></tr></tbody></table></div></section>
+  <section aria-labelledby="config"><h2 id="config">Settings and secrets</h2><div class="cards wide"><article class="card"><h3>Web app</h3><ul class="keys"><li><span><code>DATABASE_URL</code></span><span class="chip live">set</span></li><li><span><code>REDIS_URL</code></span><span class="chip live">set</span></li><li><span><code>SESSION_SECRET</code></span><span class="chip live">set</span></li><li><span><code>TOKEN_ENCRYPTION_KEY</code></span><span class="chip live">set</span></li></ul></article><article class="card"><h3>Worker</h3><ul class="keys"><li><span><code>DATABASE_URL</code></span><span class="chip live">set</span></li><li><span><code>REDIS_URL</code></span><span class="chip live">set</span></li><li><span><code>STORAGE_ACCESS_KEY</code></span><span class="chip live">set</span></li><li><span><code>EMAIL_API_KEY</code></span><span class="chip planned">not checked</span></li></ul></article></div><p class="foot">Names only. Values are never read into this page.</p></section>
+  <section aria-labelledby="checks"><h2 id="checks">Worth checking</h2><div class="cards wide"><article class="card"><h3>Report links don't expire</h3><p>The token has no end date, so a forwarded link works until someone revokes it.</p><span class="src">apps/web/app/r/[token]/page.tsx</span></article><article class="card"><h3>No alert on the failed list</h3><p>After 3 retries a job is parked and an email goes out, but nothing watches the list itself.</p><span class="src">packages/queue/index.ts</span></article></div></section>
+</main>
+<script>
+{
+const FLOWS={"flow-monthly-build":{"boxes":["cron","queue","worker","sources","db","files","mail"],"arrows":{"2":"1","4":"2","5":"3","6":"4","7":"5","8":"6"}},"flow-client-opens-a-report":{"boxes":["client","web","db"],"arrows":{"1":"1","9":"2"}},"flow-connect-a-source":{"boxes":["team","web","sources","db"],"arrows":{"0":"1","9":"3","10":"2"}},"flow-build-on-demand":{"boxes":["team","web","queue","worker","sources","db","files"],"arrows":{"0":"1","3":"2","4":"3","5":"3","6":"3","7":"3"}}};
+const $=q=>[...document.querySelectorAll(q)],svg=document.querySelector('svg.map'),box=document.querySelector('.scroll');
+document.querySelector('.pills').hidden=false;
+const show=(key,move)=>{
+  const f=FLOWS[key];
+  svg.classList.toggle('focus',!!f);
+  $('.pills button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===(f?key:'')));
+  $('.node').forEach(n=>n.classList.toggle('on',!!f&&f.boxes.includes(n.dataset.b)));
+  $('svg.map [data-e]').forEach(n=>{
+    const no=f&&f.arrows[n.dataset.e];
+    n.classList.toggle('on',!!no);
+    if(n.classList.contains('badge')){n.toggleAttribute('hidden',!no);n.querySelector('text').textContent=no||''}
+    if(n.classList.contains('arrow'))for(const m of['marker-end','marker-start'])if(n.hasAttribute(m)){const k='was'+m[7];n.dataset[k]??=n.getAttribute(m);n.setAttribute(m,no?'url(#ah-main)':n.dataset[k])}
+  });
+  $('[data-flow]').forEach(c=>{c.hidden=!!f&&c.dataset.flow!==key});
+  document.querySelector('.flowcards').classList.toggle('one',!!f);
+  if(move){ // on a narrow screen, bring the start of the flow into view
+    const on=$('.node.on').map(n=>n.getBoundingClientRect().left),L=box.getBoundingClientRect().left;
+    box.scrollTo({left:on.length?box.scrollLeft+Math.min(...on)-L-16:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  }
+};
+$('.pills button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.f,true);try{history.replaceState(null,'','#'+(b.dataset.f||'whole-system'))}catch(_){}}));
+addEventListener('hashchange',()=>show(location.hash.slice(1),true));
+show(location.hash.slice(1),true);
+}
+</script>

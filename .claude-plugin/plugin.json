@@ -1,0 +1,7 @@
+{
+  "name": "architecture-map",
+  "description": "Reads your codebase and publishes its architecture as one interactive page: a system map with buttons that highlight each flow, plus notes.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "keywords": ["architecture", "diagram", "documentation", "onboarding", "artifact"]
+}
