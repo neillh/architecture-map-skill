@@ -1,5 +1,7 @@
 # App Architecture Map
 
+By [Mavero Digital](https://maverodigital.com.au/)
+
 A [Claude Code](https://code.claude.com/docs) skill that reads your codebase and turns it into one interactive page: a map of the whole system, buttons that light up each flow, and short notes on everything in it.
 
 ![Architecture map of a fictional booking app, showing people, a website, a Cloudflare Worker and outside services joined by labelled arrows](docs/images/whole-system.png)
