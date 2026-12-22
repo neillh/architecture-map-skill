@@ -36,16 +36,16 @@ You need Claude Code and Node.js 18 or later. There is nothing else to install.
 **As a plugin** (easiest to update). In Claude Code, run:
 
 ```
-/plugin marketplace add neillh/architecture-map
+/plugin marketplace add neillh/architecture-map-skill
 /plugin install architecture-map@architecture-map
 ```
 
 **As a personal skill**, available in all your projects:
 
 ```bash
-git clone https://github.com/neillh/architecture-map.git
+git clone https://github.com/neillh/architecture-map-skill.git
 mkdir -p ~/.claude/skills
-cp -r architecture-map/skills/architecture-map ~/.claude/skills/
+cp -r architecture-map-skill/skills/architecture-map ~/.claude/skills/
 ```
 
 **For one project**, so your whole team gets it: copy `skills/architecture-map` into that repo's `.claude/skills/` folder and commit it.
