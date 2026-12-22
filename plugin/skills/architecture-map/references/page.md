@@ -76,6 +76,7 @@ figure{margin:0;padding:16px;background:var(--panel);border:1px solid var(--line
     <div class="pills" role="group" aria-label="Highlight a flow on the map"></div>
     <div class="scroll" tabindex="0" role="region" aria-label="Architecture map">
       <div class="map">
+        <svg class="wires" aria-hidden="true"></svg><svg class="marks" aria-hidden="true"></svg>
         <div class="col">
           <p class="name">People</p>
           <div class="box" id="customers"><b>Customers</b>phone or laptop<br>no account needed</div>
@@ -155,14 +156,13 @@ const FLOWS={
   staff:['Staff sign-in',['staff>access'],['access>api']],
   deploy:['Deploy',['repo>api']]};
 
-const map=document.querySelector('.map'),cols=[...map.querySelectorAll('.col')],NS='http://www.w3.org/2000/svg';
-const add=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
-const wires=add(map,'svg',{class:'wires','aria-hidden':true}),marks=add(map,'svg',{class:'marks','aria-hidden':true});
+const map=document.querySelector('.map'),cols=[...map.querySelectorAll('.col')],wires=map.querySelector('.wires'),marks=map.querySelector('.marks');
+const add=(p,n,a,t)=>{const e=document.createElementNS(wires.namespaceURI,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
 let now='';
 function draw(){
   wires.replaceChildren();marks.replaceChildren();
   const defs=add(wires,'defs',{});
-  for(const k of['muted','accent','pending','planned'])add(add(defs,'marker',{id:'h-'+k,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:9,markerHeight:9,markerUnits:'userSpaceOnUse',orient:'auto'}),'path',{d:'M0 0L10 5L0 10z',style:`fill:var(--${k});stroke:none`});
+  for(const k of['muted','accent','pending','planned'])add(add(defs,'marker',{id:'h-'+k,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:9,markerHeight:9,markerUnits:'userSpaceOnUse',orient:'auto'}),'path',{d:'M0 0L10 5L0 10z',style:'fill:var(--'+k+');stroke:none'});
   const o=map.getBoundingClientRect(),R={};
   for(const b of map.querySelectorAll('.box')){const r=b.getBoundingClientRect();R[b.id]={x:r.left-o.left,y:r.top-o.top,w:r.width,h:r.height,c:cols.indexOf(b.closest('.col'))}}
   // Choose sides, then share each side out so arrows never land on the same spot.
@@ -185,8 +185,10 @@ function draw(){
       const open=v=>v>8&&mid.every(([t,b])=>v<t-8||v>b+8);
       if(!open(y))y=mid.flatMap(([t,b])=>[t-20,b+20]).filter(open).sort((m,n)=>Math.abs(m-q[1])-Math.abs(n-q[1]))[0]??y;
     }
-    const d=far?`M${p}C${p[0]+u[0]*65} ${p[1]} ${p[0]+u[0]*65} ${y} ${p[0]+u[0]*130} ${y}L${q[0]-u[0]*130} ${y}C${q[0]-u[0]*65} ${y} ${q[0]-u[0]*65} ${q[1]} ${q}`:`M${p}C${p[0]+u[0]*c} ${p[1]+u[1]*c} ${q[0]+v[0]*c} ${q[1]+v[1]*c} ${q}`;
-    const path=add(wires,'path',{class:w.style+on,d,'marker-end':`url(#h-${no||w.style==='main'?'accent':w.style||'muted'})`}),len=path.getTotalLength(),wide=w.label.length*5.8;
+    const x1=p[0]+u[0]*65,x2=p[0]+u[0]*130,x3=q[0]-u[0]*130,x4=q[0]-u[0]*65;
+    const d=(far?['M',p,'C',x1,p[1],x1,y,x2,y,'L',x3,y,'C',x4,y,x4,q[1],q]
+      :['M',p,'C',p[0]+u[0]*c,p[1]+u[1]*c,q[0]+v[0]*c,q[1]+v[1]*c,q]).join(' ');
+    const path=add(wires,'path',{class:w.style+on,d,'marker-end':'url(#h-'+(no||w.style==='main'?'accent':w.style||'muted')+')'}),len=path.getTotalLength(),wide=w.label.length*5.8;
     // Labels sit on their arrow, at the first spot clear of boxes and other labels.
     const spots=(far?[.3,.24,.36,.42]:[.5,.42,.58,.35,.65,.28,.72]).map(t=>path.getPointAtLength(len*t));
     const free=m=>!Object.values(R).some(r=>m.x+wide/2>r.x&&m.x-wide/2<r.x+r.w&&m.y+9>r.y&&m.y-9<r.y+r.h)&&!used.some(z=>Math.abs(z.x-m.x)<(z.w+wide)/2+4&&Math.abs(z.y-m.y)<15);

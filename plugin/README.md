@@ -16,15 +16,6 @@ Pick a flow and the map shows its path, numbered to match the steps below. To se
 
 It follows light and dark mode and works on a phone.
 
-## Install
-
-In Claude Code, run:
-
-```
-/plugin marketplace add neillh/architecture-map-skill
-/plugin install mavero-app-architecture-map@mavero-digital
-```
-
 ## How to use it
 
 Open your project in Claude Code and ask in your own words. For example:
@@ -35,7 +26,7 @@ Open your project in Claude Code and ask in your own words. For example:
 
 ## What it does with your code
 
-- The plugin is instructions and a page template. It contains no scripts, hooks or servers, and it installs nothing.
+- The plugin is instructions and a page template. It contains no scripts, hooks or servers. The page it makes has a little JavaScript, which runs only in the browser when you open the page, to draw the arrows and work the buttons.
 - Claude reads your project, writes one HTML page into a docs/architecture folder, and publishes it as a private artifact in your own Claude account. If artifacts aren't available, you get the HTML file.
 - The plugin sends nothing to Mavero Digital or anyone else.
 - Claude is told not to open environment files, credential files or key files, and to list settings by name only. Read the page before you share it.
